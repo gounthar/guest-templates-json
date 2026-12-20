@@ -80,6 +80,8 @@ Contains the default other guest templates.
 %package data-riscv64
 Summary: Contains the riscv64 Linux guest templates
 Requires(post): %{name} = %{version}-%{release}
+# The templates boot with pygrub, which xen-tools ships
+Requires: xen-tools
 
 %description data-riscv64
 Contains the riscv64 Linux guest templates (domain_type riscv, booted
@@ -149,6 +151,12 @@ if [ -e %{statefile} ]; then
 fi
 
 %posttrans data-pv
+if [ -e %{statefile} ]; then
+    rm %{statefile}
+    /usr/bin/create-guest-templates-wrapper > /dev/null ||:
+fi
+
+%posttrans data-riscv64
 if [ -e %{statefile} ]; then
     rm %{statefile}
     /usr/bin/create-guest-templates-wrapper > /dev/null ||:
