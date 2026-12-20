@@ -1,0 +1,8 @@
+{
+    "uuid": "93ddb91c-0178-4bb7-848f-27492ddee633",
+    "reference_label": "riscv64-debian-13",
+    "name_label": "Debian Trixie 13 riscv64",
+    "derived_from": "riscv64-base-linux.json",
+    "min_memory": "1G",
+    "disks": [ { "size": "10G" } ]
+}

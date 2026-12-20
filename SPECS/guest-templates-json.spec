@@ -3,7 +3,7 @@
 Name:    guest-templates-json
 Summary: Creates the default guest templates
 Version: 2.1.1
-Release: 1%{?xsrel}.2%{?dist}
+Release: 1%{?xsrel}.3%{?dist}
 License: BSD
 Source0: guest-templates-json-2.1.1.tar.gz
 
@@ -15,10 +15,19 @@ Source1003: oel-10.json
 Source1004: rocky-10.json
 Source1005: generic-linux-bios.json
 Source1006: generic-linux-uefi.json
+# riscv64 templates (domain_type riscv), in the data-riscv64 subpackage
+Source1007: riscv64-base-linux.json
+Source1008: riscv64-generic-linux.json
+Source1009: riscv64-debian-13.json
+Source1010: riscv64-ubuntu-26.04.json
+Source1011: riscv64-fedora-44.json
 
 # Origin: https://github.com/xenserver/guest-templates-json/pull/43
 Patch1000: drop-jsonlint-from-make-check.patch
 Patch1001: validate-templates-against-json-schema.patch
+# The package is noarch, so every host gets every template: insert only
+# those whose domain_type runs on the host's architecture
+Patch1002: insert-only-host-arch-templates.patch
 
 BuildArch: noarch
 
@@ -68,6 +77,14 @@ Requires(post): %{name} = %{version}-%{release}
 %description data-other
 Contains the default other guest templates.
 
+%package data-riscv64
+Summary: Contains the riscv64 Linux guest templates
+Requires(post): %{name} = %{version}-%{release}
+
+%description data-riscv64
+Contains the riscv64 Linux guest templates (domain_type riscv, booted
+with pygrub). They are inserted on riscv64 hosts only.
+
 %define templatedir %{_datadir}/xapi/vm-templates
 
 %prep
@@ -82,6 +99,7 @@ Contains the default other guest templates.
 install -d %{buildroot}%{templatedir}
 install -m 644 json/*.json %{buildroot}%{templatedir}
 install -m 644 %{SOURCE1000} %{SOURCE1001} %{SOURCE1002} %{SOURCE1003} %{SOURCE1004} %{SOURCE1005} %{SOURCE1006} %{buildroot}%{templatedir}
+install -m 644 %{SOURCE1007} %{SOURCE1008} %{SOURCE1009} %{SOURCE1010} %{SOURCE1011} %{buildroot}%{templatedir}
 install -d %{buildroot}%{_sysconfdir}/xapi.d/vm-templates
 
 install -m 755 service/create-guest-templates-wrapper %{buildroot}%{_bindir}
@@ -119,6 +137,9 @@ fi
 > %{statefile}
 
 %post data-other
+> %{statefile}
+
+%post data-riscv64
 > %{statefile}
 
 %posttrans
@@ -199,7 +220,16 @@ fi
 %files data-other
 %{templatedir}/other-install-media.json
 
+%files data-riscv64
+%{templatedir}/riscv64-*.json
+
 %changelog
+* Sun Dec 20 2026 Bruno Verachten <gounthar@gmail.com> - 2.1.1-1.3
+- Add riscv64 templates (generic Linux, Debian 13, Ubuntu 26.04, Fedora 44)
+  in a data-riscv64 subpackage, booted with pygrub
+- Insert only the templates whose domain_type runs on the host's
+  architecture
+
 * Wed Oct 28 2026 Baptiste Le Duc <baptiste.le-duc@vates.tech> - 2.1.1-1.2
 - Drop jsonlint from make check, removing the python-demjson BuildRequires
 - Validate templates against a JSON Schema
