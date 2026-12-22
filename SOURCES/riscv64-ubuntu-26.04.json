@@ -1,0 +1,8 @@
+{
+    "uuid": "50b984df-a151-4e85-bb59-1a0c60856674",
+    "reference_label": "riscv64-ubuntu-26.04",
+    "name_label": "Ubuntu Resolute Raccoon 26.04 riscv64",
+    "derived_from": "riscv64-base-linux.json",
+    "min_memory": "1G",
+    "disks": [ { "size": "10G" } ]
+}

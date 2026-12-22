@@ -19,6 +19,7 @@ Source1006: generic-linux-uefi.json
 Source1007: riscv64-base-linux.json
 Source1008: riscv64-generic-linux.json
 Source1009: riscv64-debian-13.json
+Source1010: riscv64-ubuntu-26.04.json
 
 # Origin: https://github.com/xenserver/guest-templates-json/pull/43
 Patch1000: drop-jsonlint-from-make-check.patch
@@ -102,7 +103,7 @@ images don't have one yet, so they can't boot from these templates.
 install -d %{buildroot}%{templatedir}
 install -m 644 json/*.json %{buildroot}%{templatedir}
 install -m 644 %{SOURCE1000} %{SOURCE1001} %{SOURCE1002} %{SOURCE1003} %{SOURCE1004} %{SOURCE1005} %{SOURCE1006} %{buildroot}%{templatedir}
-install -m 644 %{SOURCE1007} %{SOURCE1008} %{SOURCE1009} %{buildroot}%{templatedir}
+install -m 644 %{SOURCE1007} %{SOURCE1008} %{SOURCE1009} %{SOURCE1010} %{buildroot}%{templatedir}
 install -d %{buildroot}%{_sysconfdir}/xapi.d/vm-templates
 
 install -m 755 service/create-guest-templates-wrapper %{buildroot}%{_bindir}
@@ -234,8 +235,8 @@ fi
 
 %changelog
 * Sun Dec 20 2026 Bruno Verachten <gounthar@gmail.com> - 2.1.1-1.3
-- Add riscv64 templates (generic Linux, Debian 13) in a data-riscv64
-  subpackage, booted with pygrub
+- Add riscv64 templates (generic Linux, Debian 13, Ubuntu 26.04) in a
+  data-riscv64 subpackage, booted with pygrub
 - Insert only the templates whose domain_type runs on the host's
   architecture
 
