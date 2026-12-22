@@ -1,0 +1,52 @@
+--- a/guesttemplates/loader.py
++++ b/guesttemplates/loader.py
+@@ -3,6 +3,7 @@
+ import socket
+ import json
+ import os
++import platform
+ import tarfile
+ import io
+ import time
+@@ -12,6 +13,27 @@
+ # List of places to look for config files. The paths are ordered by
+ # ascending priority.
+ 
++
++# Templates whose domain_type only exists on one host architecture. A
++# template without one of these runs wherever xapi's default does.
++ARCH_DOMAIN_TYPES = {
++    'riscv': ('riscv64',),
++}
++
++
++def host_machine():
++    return platform.machine()
++
++
++def template_fits_host(template, machine=None):
++    """True if a VM from this template can run on this host's architecture."""
++    machine = machine or host_machine()
++    dtype = getattr(template, 'domain_type', None)
++    if dtype in ARCH_DOMAIN_TYPES:
++        return machine in ARCH_DOMAIN_TYPES[dtype]
++    # every other domain type (hvm, pv, pv_in_pvh, pvh) is x86 only today
++    return not any(machine in m for m in ARCH_DOMAIN_TYPES.values())
++
+ def log(msg):
+     """Log msg to stdout."""
+ 
+@@ -183,7 +205,11 @@
+ 
+ 
+     def insert_templates(self):
+-        """Insert all known top-level templates into XAPI."""
++        """Insert the known top-level templates this host can run into XAPI."""
+ 
+         for i in self._by_uuid.values():
+-            self._insert_template(i)
++            if template_fits_host(i):
++                self._insert_template(i)
++            else:
++                log("Skip %s: domain_type %s does not run on %s" %
++                    (i.reference_label, getattr(i, 'domain_type', None), host_machine()))

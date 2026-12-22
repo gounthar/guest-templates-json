@@ -1,0 +1,8 @@
+{
+    "uuid": "8823b466-5f1a-4f60-99ae-2cea4463da37",
+    "reference_label": "riscv64-generic-linux",
+    "name_label": "Generic Linux riscv64",
+    "derived_from": "riscv64-base-linux.json",
+    "min_memory": "1G",
+    "disks": [ { "size": "10G" } ]
+}

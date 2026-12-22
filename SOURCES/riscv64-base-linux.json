@@ -1,0 +1,11 @@
+{
+    "vcpus_max": 32,
+    "number_of_vbds": 16,
+    "number_of_vifs": 7,
+    "other_config": {
+        "linux_template": "true"
+    },
+    "domain_type": "riscv",
+    "PV_bootloader": "pygrub",
+    "PV_args": "console=hvc0"
+}
