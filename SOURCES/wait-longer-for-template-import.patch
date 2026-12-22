@@ -1,0 +1,35 @@
+From: Bruno Verachten <gounthar@gmail.com>
+Subject: [PATCH] Wait up to two minutes for a template import
+
+After ten seconds the loader gives up, before it marks the template as a
+default one. If the import then ends well, the template stays without that
+mark, and later runs leave it alone because it exists.
+
+Signed-off-by: Bruno Verachten <gounthar@gmail.com>
+---
+diff --git a/guesttemplates/loader.py b/guesttemplates/loader.py
+index 78dbb71..6ccb05b 100644
+--- a/guesttemplates/loader.py
++++ b/guesttemplates/loader.py
+@@ -21,6 +21,12 @@ ARCH_DOMAIN_TYPES = {
+ }
+ 
+ 
++# Seconds to wait for one import. A template that arrives after we gave up
++# is never marked as a default one, and later runs leave it alone: wait long
++# enough for a slow host that is still starting.
++IMPORT_TIMEOUT = 120
++
++
+ def host_machine():
+     return platform.machine()
+ 
+@@ -184,7 +190,7 @@ class Loader(object):
+         # Wait for import to complete.
+         task_status = 'pending'
+         count = 0
+-        while task_status == 'pending' and count < 20:
++        while task_status == 'pending' and count < IMPORT_TIMEOUT * 2:
+             count += 1
+             time.sleep(0.5)
+             task_status = self._session.xenapi.task.get_status(task_ref)

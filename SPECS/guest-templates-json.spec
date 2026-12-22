@@ -3,7 +3,7 @@
 Name:    guest-templates-json
 Summary: Creates the default guest templates
 Version: 2.1.1
-Release: 1%{?xsrel}.4%{?dist}
+Release: 1%{?xsrel}.5%{?dist}
 License: BSD
 Source0: guest-templates-json-2.1.1.tar.gz
 
@@ -27,6 +27,8 @@ Patch1001: validate-templates-against-json-schema.patch
 # The package is noarch, so every host gets every template: insert only
 # those whose domain_type runs on the host's architecture
 Patch1002: insert-only-host-arch-templates.patch
+# A template whose import outlasts the wait is never marked as a default one
+Patch1003: wait-longer-for-template-import.patch
 
 BuildArch: noarch
 
@@ -240,6 +242,9 @@ fi
 %{templatedir}/riscv64-*.json
 
 %changelog
+* Tue Dec 22 2026 Bruno Verachten <gounthar@gmail.com> - 2.1.1-1.5
+- Wait up to two minutes for a template import instead of ten seconds
+
 * Tue Dec 22 2026 Bruno Verachten <gounthar@gmail.com> - 2.1.1-1.4
 - Report a failed template import, and let the first-boot service retry it
 
