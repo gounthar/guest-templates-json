@@ -1,8 +1,0 @@
-{
-    "uuid": "c2feef95-a1b4-46b3-a78a-65e037d543b4",
-    "reference_label": "riscv64-fedora-44",
-    "name_label": "Fedora 44 riscv64",
-    "derived_from": "riscv64-base-linux.json",
-    "min_memory": "1G",
-    "disks": [ { "size": "10G" } ]
-}
