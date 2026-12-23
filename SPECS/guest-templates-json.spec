@@ -3,7 +3,7 @@
 Name:    guest-templates-json
 Summary: Creates the default guest templates
 Version: 2.1.1
-Release: 1%{?xsrel}.3%{?dist}
+Release: 1%{?xsrel}.4%{?dist}
 License: BSD
 Source0: guest-templates-json-2.1.1.tar.gz
 
@@ -115,6 +115,21 @@ install -m 644 service/create-guest-templates.service %{buildroot}%{_unitdir}
 
 %define statefile %{_localstatedir}/lib/rpm-state/recreate-guest-templates
 
+# The loader removes the default templates before it imports the new ones, so
+# a failure can leave the host without them. Say so, and drop the first-boot
+# service's marker: the service then imports them again at the next boot.
+%define import_templates \
+if [ -e %{statefile} ]; then \
+    rm %{statefile} \
+    if ! /usr/bin/create-guest-templates-wrapper > /dev/null; then \
+        rm -f /var/lib/misc/ran-create-guest-templates \
+        echo "guest-templates-json: the import of the default templates failed." >&2 \
+        echo "It runs again at the next boot, or now with:" >&2 \
+        echo "  systemctl restart create-guest-templates.service" >&2 \
+    fi \
+fi \
+:
+
 %post
 > %{statefile}
 %systemd_post create-guest-templates.service
@@ -147,22 +162,13 @@ fi
 > %{statefile}
 
 %posttrans
-if [ -e %{statefile} ]; then
-    rm %{statefile}
-    /usr/bin/create-guest-templates-wrapper > /dev/null ||:
-fi
+%{import_templates}
 
 %posttrans data-pv
-if [ -e %{statefile} ]; then
-    rm %{statefile}
-    /usr/bin/create-guest-templates-wrapper > /dev/null ||:
-fi
+%{import_templates}
 
 %posttrans data-riscv64
-if [ -e %{statefile} ]; then
-    rm %{statefile}
-    /usr/bin/create-guest-templates-wrapper > /dev/null ||:
-fi
+%{import_templates}
 
 %files
 %{_bindir}/*
@@ -234,6 +240,9 @@ fi
 %{templatedir}/riscv64-*.json
 
 %changelog
+* Tue Dec 22 2026 Bruno Verachten <gounthar@gmail.com> - 2.1.1-1.4
+- Report a failed template import, and let the first-boot service retry it
+
 * Sun Dec 20 2026 Bruno Verachten <gounthar@gmail.com> - 2.1.1-1.3
 - Add riscv64 templates (generic Linux, Debian 13, Ubuntu 26.04) in a
   data-riscv64 subpackage, booted with pygrub
